@@ -12,17 +12,16 @@ rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
 assert len(rules) == 63 and len(rules) <= 64, len(rules)
 assert not any('.mrs' in r for r in rules), 'The deployed backend omits the required MRS provider format'
-assert len(groups) == 57, len(groups)
+assert len(groups) == 56, len(groups)
 names = [g.split('`')[0] for g in groups]
-assert len(set(names)) == 57
+assert len(set(names)) == 56
 divider = chr(96)
-ai_choices = ['🇯🇵 日本节点', '🇸🇬 新加坡节点', '🇺🇸 美国节点', '🌐 其他地区', '🎛️ AI 手动选择', '🎯 全球直连']
+ai_regions = ['🇯🇵 日本节点', '🇸🇬 新加坡节点', '🇺🇸 美国节点', '🌐 其他地区']
+ai_choices = ['♻️ 自动选择', *ai_regions, '🎯 全球直连']
 group_specs = {parts[0]: parts[1:] for group in groups if (parts := group.split(divider))}
 for service in ('ChatGPT', 'Gemini', 'Claude', 'Copilot', 'Grok', '国外AI服务'):
     assert group_specs['🤖 ' + service] == ['select', *['[]' + name for name in ai_choices]]
-ai_manual = re.compile(group_specs['🎛️ AI 手动选择'][1])
-assert ai_manual.search('日01 IPv6 1x') and ai_manual.search('美国 日常 1x')
-assert all(not ai_manual.search(name) for name in ('香港-日本 1x', '台北-美国 1x', 'JP-01 0.01x', '美国 x0.1'))
+assert '🎛️ AI 手动选择' not in ini
 low_pool = re.compile(group_specs['🐢 低倍率节点'][1])
 assert all(low_pool.search(name) for name in ('JP 0.01x', '美国 x0.1', '倍率：0.05', '港 ×.1'))
 assert all(not low_pool.search(name) for name in ('美国 x1.01', 'JP v0.1', '美国 IPv6'))
@@ -36,7 +35,7 @@ region_filters = {
     and parts[0] not in {'♻️ 自动选择', '🐢 低倍率节点', '🔥 高倍率节点', '💎 高质量节点'}
 }
 for name in ('香港-日本 1x', '台北-美国 1x', '台北 新加坡 1x', '香港 荷兰 1x'):
-    assert all(not region_filters[group].search(name) for group in ai_choices[:4]), name
+    assert all(not region_filters[group].search(name) for group in ai_regions), name
 region_cases = {
     '🇯🇵 日本节点': ['[订阅 1] 日01', '东京 日常 IPv6', 'JP-02', 'NRT'],
     '🇺🇸 美国节点': ['美国 日常 1x', '纽约 平台', '美西01', 'US01', 'SEA01'],
@@ -139,4 +138,4 @@ yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-
 assert len(re.findall(r'^  - name:', yaml, re.M)) == 63
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('57 Full INI groups, 63 ordered rulesets, restricted overseas AI choices, client DNS and academic checks passed.')
+print('56 Full INI groups, 63 ordered rulesets, shared overseas AI automatic selection, client DNS and academic checks passed.')
