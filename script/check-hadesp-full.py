@@ -10,7 +10,7 @@ base = root.joinpath('cfg/base/OpenClash_Client_DNS.yaml').read_text(encoding='u
 assert not re.search(r'^dns\s*:', base, re.M), 'The cloud template must leave DNS configuration to OpenClash'
 rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
-assert len(rules) == 63 and len(rules) <= 64, len(rules)
+assert len(rules) == 62 and len(rules) <= 64, len(rules)
 assert not any('.mrs' in r for r in rules), 'The deployed backend omits the required MRS provider format'
 assert len(groups) == 56, len(groups)
 names = [g.split('`')[0] for g in groups]
@@ -103,11 +103,13 @@ for host in ['amazon.com', 'www.amazon.com', 'www.amazon.co.jp', 'amazon.com.be'
 for host in ['aws.amazon.com', 'msh.amazon.com', 'amazon.cn', 'amazon.com.evil.test', 'notamazon.com']:
     assert not re.fullmatch(shopping_pattern, host), host
 ai_rules = [r for r in rules if r.startswith('🤖 ')]
-assert len(ai_rules) == 8
+assert len(ai_rules) == 7
 assert all(',clash-domain:' in r and r.endswith(',28800') for r in ai_rules)
 assert all('https://hadesp-sub-convert.hades-szhp.workers.dev/rules/ai/' in r for r in ai_rules)
 assert rules.index(ai_rules[-1]) < next(i for i, r in enumerate(rules) if 'Custom_Direct_Domain' in r)
-assert rules.index(next(r for r in ai_rules if r.startswith('🤖 Gemini,') and 'google-gemini.yaml' in r)) < rules.index(next(r for r in ai_rules if r.startswith('🤖 国外AI服务,')))
+gemini_rules = [r for r in ai_rules if r.startswith('🤖 Gemini,')]
+assert gemini_rules == ['🤖 Gemini,clash-domain:https://hadesp-sub-convert.hades-szhp.workers.dev/rules/ai/Gemini_Full_Domain.yaml,28800']
+assert rules.index(gemini_rules[0]) < rules.index(next(r for r in ai_rules if r.startswith('🤖 国外AI服务,')))
 assert not any(re.search(r',\[\]GEOSITE,(openai|google-gemini|anthropic|bing|xai|category-ai-!?cn)$', r) for r in rules)
 import sys
 sys.path.insert(0, str(root / 'py'))
@@ -122,7 +124,8 @@ for filename, required_domains in {
     assert len(domains) == len(set(domains))
     assert set(required_domains).issubset(domains)
     assert not set(domains).intersection(['+.google.com', '+.googleapis.com', '+.gstatic.com', '+.cloudflare.com', 'accounts.google.com'])
-    assert any(filename in r for r in ai_rules)
+    endpoint = 'Gemini_Full_Domain.yaml' if filename == 'Gemini_Extra_Domain.yaml' else filename
+    assert any(endpoint in r for r in ai_rules)
 assert '🔥 高倍率节点' in names and '🐢 低倍率节点' in names
 academic = next(g for g in groups if g.startswith('📚 学术资源`'))
 assert academic.startswith('📚 学术资源`select`[]🎯 全球直连`')
@@ -138,4 +141,4 @@ yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-
 assert len(re.findall(r'^  - name:', yaml, re.M)) == 63
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('56 Full INI groups, 63 ordered rulesets, shared overseas AI automatic selection, client DNS and academic checks passed.')
+print('56 Full INI groups, 62 ordered rulesets, merged Gemini provider, client DNS and academic checks passed.')
