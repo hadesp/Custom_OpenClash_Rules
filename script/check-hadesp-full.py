@@ -15,6 +15,36 @@ assert not any('.mrs' in r for r in rules), 'The deployed backend omits the requ
 assert len(groups) == 62, len(groups)
 names = [g.split('`')[0] for g in groups]
 assert len(set(names)) == 62
+divider = chr(96)
+region_filters = {
+    parts[0]: re.compile(parts[2])
+    for group in groups
+    if (parts := group.split(divider))[1] == 'url-test'
+    and parts[0] not in {'♻️ 自动选择', '🐢 低倍率节点', '🔥 高倍率节点', '🏠 家宽节点'}
+}
+region_cases = {
+    '🇯🇵 日本节点': ['[订阅 1] 日01', '东京 日常 IPv6', 'JP-02', 'NRT'],
+    '🇺🇸 美国节点': ['美国 日常 1x', '纽约 平台', '美西01', 'US01', 'SEA01'],
+    '🇭🇰 香港节点': ['香港 日常', '港01', 'HK-01', 'HKG'],
+    '🇸🇬 新加坡节点': ['新加坡 平台', '坡02', 'SG02', 'SIN'],
+    '🇼🇸 台湾节点': ['台北 日常', '台01', '台家宽', 'TW01', 'TPE'],
+    '🇰🇷 韩国节点': ['韩国 日常', '韩03', 'KR03', 'ICN'],
+    '🇨🇦 加拿大节点': ['加拿大 日常', 'CA01', 'YYZ'],
+    '🇬🇧 英国节点': ['英国 日常', 'UK02', 'MAN'],
+    '🇫🇷 法国节点': ['法国 日常', 'FR01', 'MRS'],
+    '🇩🇪 德国节点': ['德国 日常', 'DE01', 'MUC'],
+    '🇷🇺 俄罗斯节点': ['俄罗斯 日常', '俄01', 'RU01'],
+    '🌐 其他地区': [
+        '日常优化', '美容平台', '葡萄牙 里斯本港', '印尼 雅加达', '马来西亚 坡道',
+        '越南 台式', '白俄罗斯', 'North Korea', 'South America', 'LAUSANNE', 'Chisinau SINCE',
+        'ROMANIA', 'Christmas Island CHRISTMAS', 'AUSTRALIAN', '荷兰', 'NL01', '土耳其', 'IST',
+    ],
+}
+assert region_filters.keys() == region_cases.keys()
+for region, labels in region_cases.items():
+    for label in labels:
+        matches = [name for name, pattern in region_filters.items() if pattern.search(label)]
+        assert matches == [region], (label, matches, region)
 assert '🔒 DoH 代理' not in ini
 assert 'Private_Direct.yaml' not in ini
 assert rules[:2] == [
