@@ -12,32 +12,44 @@ rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
 assert len(rules) == 63 and len(rules) <= 64, len(rules)
 assert not any('.mrs' in r for r in rules), 'The deployed backend omits the required MRS provider format'
-assert len(groups) == 62, len(groups)
+assert len(groups) == 57, len(groups)
 names = [g.split('`')[0] for g in groups]
-assert len(set(names)) == 62
+assert len(set(names)) == 57
 divider = chr(96)
+ai_choices = ['🇯🇵 日本节点', '🇸🇬 新加坡节点', '🇺🇸 美国节点', '🌐 其他地区', '🎛️ AI 手动选择', '🎯 全球直连']
+group_specs = {parts[0]: parts[1:] for group in groups if (parts := group.split(divider))}
+for service in ('ChatGPT', 'Gemini', 'Claude', 'Copilot', 'Grok', '国外AI服务'):
+    assert group_specs['🤖 ' + service] == ['select', *['[]' + name for name in ai_choices]]
+ai_manual = re.compile(group_specs['🎛️ AI 手动选择'][1])
+assert ai_manual.search('日01 IPv6 1x') and ai_manual.search('美国 日常 1x')
+assert all(not ai_manual.search(name) for name in ('香港-日本 1x', '台北-美国 1x', 'JP-01 0.01x', '美国 x0.1'))
+low_pool = re.compile(group_specs['🐢 低倍率节点'][1])
+assert all(low_pool.search(name) for name in ('JP 0.01x', '美国 x0.1', '倍率：0.05', '港 ×.1'))
+assert all(not low_pool.search(name) for name in ('美国 x1.01', 'JP v0.1', '美国 IPv6'))
+premium_pool = re.compile(group_specs['💎 高质量节点'][1])
+assert all(premium_pool.search(label) for label in ('家宽', 'IEPL02', 'IPLC', 'IPEL', 'ipee'))
+assert not premium_pool.search('SHIPELITE')
 region_filters = {
     parts[0]: re.compile(parts[2])
     for group in groups
     if (parts := group.split(divider))[1] == 'url-test'
-    and parts[0] not in {'♻️ 自动选择', '🐢 低倍率节点', '🔥 高倍率节点', '🏠 家宽节点'}
+    and parts[0] not in {'♻️ 自动选择', '🐢 低倍率节点', '🔥 高倍率节点', '💎 高质量节点'}
 }
+for name in ('香港-日本 1x', '台北-美国 1x', '台北 新加坡 1x', '香港 荷兰 1x'):
+    assert all(not region_filters[group].search(name) for group in ai_choices[:4]), name
 region_cases = {
     '🇯🇵 日本节点': ['[订阅 1] 日01', '东京 日常 IPv6', 'JP-02', 'NRT'],
     '🇺🇸 美国节点': ['美国 日常 1x', '纽约 平台', '美西01', 'US01', 'SEA01'],
     '🇭🇰 香港节点': ['香港 日常', '港01', 'HK-01', 'HKG'],
     '🇸🇬 新加坡节点': ['新加坡 平台', '坡02', 'SG02', 'SIN'],
     '🇼🇸 台湾节点': ['台北 日常', '台01', '台家宽', 'TW01', 'TPE'],
-    '🇰🇷 韩国节点': ['韩国 日常', '韩03', 'KR03', 'ICN'],
-    '🇨🇦 加拿大节点': ['加拿大 日常', 'CA01', 'YYZ'],
-    '🇬🇧 英国节点': ['英国 日常', 'UK02', 'MAN'],
-    '🇫🇷 法国节点': ['法国 日常', 'FR01', 'MRS'],
-    '🇩🇪 德国节点': ['德国 日常', 'DE01', 'MUC'],
-    '🇷🇺 俄罗斯节点': ['俄罗斯 日常', '俄01', 'RU01'],
     '🌐 其他地区': [
         '日常优化', '美容平台', '葡萄牙 里斯本港', '印尼 雅加达', '马来西亚 坡道',
         '越南 台式', '白俄罗斯', 'North Korea', 'South America', 'LAUSANNE', 'Chisinau SINCE',
         'ROMANIA', 'Christmas Island CHRISTMAS', 'AUSTRALIAN', '荷兰', 'NL01', '土耳其', 'IST',
+        '韩国 日常', '韩03', 'KR03', 'ICN', '加拿大 日常', 'CA01', 'YYZ',
+        '英国 日常', 'UK02', 'MAN', '法国 日常', 'FR01', 'MRS',
+        '德国 日常', 'DE01', 'MUC', '俄罗斯 日常', '俄01', 'RU01', '伦敦 家宽',
     ],
 }
 assert region_filters.keys() == region_cases.keys()
@@ -127,4 +139,4 @@ yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-
 assert len(re.findall(r'^  - name:', yaml, re.M)) == 63
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('62 Full INI groups, 63 ordered rulesets, manual-only SELECT node choices, client-controlled DNS and academic checks passed.')
+print('57 Full INI groups, 63 ordered rulesets, restricted overseas AI choices, client DNS and academic checks passed.')
