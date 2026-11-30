@@ -10,7 +10,7 @@ base = root.joinpath('cfg/base/OpenClash_Client_DNS.yaml').read_text(encoding='u
 assert not re.search(r'^dns\s*:', base, re.M), 'The cloud template must leave DNS configuration to OpenClash'
 rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
-assert len(rules) == 62 and len(rules) <= 64, len(rules)
+assert len(rules) == 64, len(rules)
 assert not any('.mrs' in r for r in rules), 'The deployed backend omits the required MRS provider format'
 assert len(groups) == 56, len(groups)
 names = [g.split('`')[0] for g in groups]
@@ -62,6 +62,9 @@ assert rules[:2] == [
     '🎯 全球直连,[]GEOSITE,private',
     '🎯 全球直连,[]GEOIP,private,no-resolve',
 ]
+bing_search_hosts = ('cn.bing.com', 'www.bing.com')
+assert rules[2:4] == [f'Ⓜ️ 微软服务,[]DOMAIN,{host}' for host in bing_search_hosts]
+assert any(r.startswith('🤖 Copilot,clash-domain:') and r.endswith('/bing.yaml,28800') for r in rules[4:])
 for group in groups:
     name, kind, *choices = group.split('`')
     if kind == 'select':
@@ -138,7 +141,10 @@ for forbidden in ['DOMAIN-SUFFIX,edu\n', 'DOMAIN-SUFFIX,edu.cn', 'DOMAIN-SUFFIX,
 for required in ['nature.com', 'acs.org', 'rsc.org', 'wiley.com', 'science.org', 'sciencedirect.com', 'webofscience.com', 'silverchair-cdn.com', 'sciencedirectassets.com', 'els-cdn.com']:
     assert required in payload, required
 yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-8')
+yaml_rules = re.findall(r'^  - (.+)$', yaml.split('\nrules:\n', 1)[1], re.M)
+assert yaml_rules[2:4] == [f'DOMAIN,{host},Ⓜ️ 微软服务' for host in bing_search_hosts]
+assert 'RULE-SET,bing,🤖 Copilot' in yaml_rules[4:]
 assert len(re.findall(r'^  - name:', yaml, re.M)) == 63
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('56 Full INI groups, 62 ordered rulesets, merged Gemini provider, client DNS and academic checks passed.')
+print('56 Full INI groups, 64 ordered rulesets, Bing search, Gemini, client DNS and academic checks passed.')

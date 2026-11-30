@@ -1412,6 +1412,8 @@ rule-providers:
 rules:
   - GEOSITE,private,🎯 全球直连
   - GEOIP,private,🎯 全球直连,no-resolve
+  - DOMAIN,cn.bing.com,Ⓜ️ 微软服务
+  - DOMAIN,www.bing.com,Ⓜ️ 微软服务
   - RULE-SET,Google_Scholar,🇬 谷歌服务
   - RULE-SET,Academic_Overseas_No_Google,📚 学术资源
   - RULE-SET,ChatGPT_Domain,🤖 ChatGPT
