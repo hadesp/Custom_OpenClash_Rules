@@ -1,5 +1,6 @@
 """Public-template regression checks; no router configuration or subscriptions."""
 from pathlib import Path
+from ipaddress import ip_address, ip_network
 import re
 root = Path(__file__).resolve().parent.parent
 ini = root.joinpath('cfg/Custom_Clash_Full.ini').read_text(encoding='utf-8')
@@ -89,6 +90,31 @@ for filename, expected in {
     assert re.findall(r'^  - (.+)$', content, re.M) == expected
     assert any(filename in r for r in rules)
 assert not any(',[]OR,' in r for r in rules)
+
+telegram_source = 'https://raw.githubusercontent.com/hadesp/Custom_OpenClash_Rules/main/rule/Telegram_IP.yaml'
+telegram_rule = '📨 Telegram,clash-ipcidr:' + telegram_source + ',28800'
+assert rules.count('📨 Telegram,[]GEOSITE,telegram') == 1
+assert rules.count(telegram_rule) == 1
+assert not any(',[]GEOIP,telegram' in rule for rule in rules)
+assert rules.index(telegram_rule) < rules.index('🎯 全球直连,[]GEOIP,cn,no-resolve')
+assert rules.index(telegram_rule) < rules.index('🐟 漏网之鱼,[]FINAL')
+telegram = root.joinpath('rule/Telegram_IP.yaml').read_text(encoding='utf-8')
+assert 'https://core.telegram.org/resources/cidr.txt' in telegram
+telegram_cidrs = re.findall(r'^  - (.+)$', telegram, re.M)
+official_telegram_cidrs = {
+    '91.108.56.0/22', '91.108.4.0/22', '91.108.8.0/22', '91.108.16.0/22',
+    '91.108.12.0/22', '149.154.160.0/20', '91.105.192.0/23', '91.108.20.0/22',
+    '185.76.151.0/24', '2001:b28:f23d::/48', '2001:b28:f23f::/48',
+    '2001:67c:4e8::/48', '2001:b28:f23c::/48', '2a0a:f280::/32',
+}
+assert len(telegram_cidrs) == 14 and set(telegram_cidrs) == official_telegram_cidrs
+telegram_networks = [ip_network(cidr, strict=True) for cidr in telegram_cidrs]
+assert sum(net.version == 4 for net in telegram_networks) == 9
+assert sum(net.version == 6 for net in telegram_networks) == 5
+for address in ('149.154.167.51', '91.108.56.130', '91.105.192.100', '2001:b28:f23d::1', '2a0a:f280::1'):
+    assert any(ip_address(address) in net for net in telegram_networks), address
+for address in ('223.5.5.5', '10.10.10.136', '2400:3200::1'):
+    assert not any(ip_address(address) in net for net in telegram_networks), address
 generic_proxy = next(i for i, r in enumerate(rules) if 'Custom_Proxy_Domain.yaml' in r)
 for service in ['💾 OneDrive', '📢 谷歌FCM']:
     assert next(i for i, r in enumerate(rules) if r.startswith(service + ',')) < generic_proxy
@@ -144,7 +170,14 @@ yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-
 yaml_rules = re.findall(r'^  - (.+)$', yaml.split('\nrules:\n', 1)[1], re.M)
 assert yaml_rules[2:4] == [f'DOMAIN,{host},Ⓜ️ 微软服务' for host in bing_search_hosts]
 assert 'RULE-SET,bing,🤖 Copilot' in yaml_rules[4:]
+assert 'GEOSITE,telegram,📨 Telegram' in yaml_rules
+assert 'RULE-SET,Telegram_IP,📨 Telegram,no-resolve' in yaml_rules
+assert not any(rule.startswith('GEOIP,telegram,') for rule in yaml_rules)
+telegram_provider = re.search(r'^  Telegram_IP:\n((?:    .+\n)+)', yaml, re.M).group(1)
+assert '    behavior: ipcidr\n' in telegram_provider
+assert '    url: ' + telegram_source + '\n' in telegram_provider
+assert yaml_rules.index('RULE-SET,Telegram_IP,📨 Telegram,no-resolve') < yaml_rules.index('MATCH,🐟 漏网之鱼')
 assert len(re.findall(r'^  - name:', yaml, re.M)) == 63
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('56 Full INI groups, 64 ordered rulesets, Bing search, Gemini, client DNS and academic checks passed.')
+print('56 Full INI groups, 64 ordered rulesets, Telegram IP, Bing search, Gemini, client DNS and academic checks passed.')

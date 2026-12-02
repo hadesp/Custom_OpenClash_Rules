@@ -1290,6 +1290,13 @@ proxy-groups:
     proxies:
       - DIRECT
 rule-providers:
+  Telegram_IP:
+    type: http
+    behavior: ipcidr
+    format: yaml
+    url: https://raw.githubusercontent.com/hadesp/Custom_OpenClash_Rules/main/rule/Telegram_IP.yaml
+    path: ./rule_provider/Telegram_IP.yaml
+    interval: 28800
   Google_Scholar:
     type: http
     behavior: classical
@@ -1467,7 +1474,7 @@ rules:
   - GEOSITE,category-cryptocurrency,🪙 加密货币
   - RULE-SET,r4,🚀 手动选择
   - GEOSITE,gfw,🚀 手动选择
-  - GEOIP,telegram,📨 Telegram,no-resolve
+  - RULE-SET,Telegram_IP,📨 Telegram,no-resolve
   - GEOIP,twitter,🌐 社交媒体,no-resolve
   - GEOIP,facebook,🌐 社交媒体,no-resolve
   - GEOIP,google,🇬 谷歌服务,no-resolve
