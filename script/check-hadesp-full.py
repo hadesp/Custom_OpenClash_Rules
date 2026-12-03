@@ -13,15 +13,22 @@ rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
 assert len(rules) == 64, len(rules)
 assert not any('.mrs' in r for r in rules), 'The deployed backend omits the required MRS provider format'
-assert len(groups) == 56, len(groups)
+assert len(groups) == 62, len(groups)
 names = [g.split('`')[0] for g in groups]
-assert len(set(names)) == 56
+assert len(set(names)) == 62
 divider = chr(96)
 ai_regions = ['🇯🇵 日本节点', '🇸🇬 新加坡节点', '🇺🇸 美国节点', '🌐 其他地区']
-ai_choices = ['♻️ 自动选择', *ai_regions, '🎯 全球直连']
+ai_nodes = ['🇯🇵 AI日本', '🇹🇼 AI台湾', '🇸🇬 AI新加坡', '🇺🇸 AI美国', '🇭🇰 AI香港']
+ai_choices = [*ai_nodes, '🌐 AI其他手动', '🎯 全球直连']
 group_specs = {parts[0]: parts[1:] for group in groups if (parts := group.split(divider))}
 for service in ('ChatGPT', 'Gemini', 'Claude', 'Copilot', 'Grok', '国外AI服务'):
     assert group_specs['🤖 ' + service] == ['select', *['[]' + name for name in ai_choices]]
+for service in ('🇬 谷歌服务', '📢 谷歌FCM'):
+    assert group_specs[service] == ['select', *['[]' + name for name in ai_choices]]
+for name in ai_nodes:
+    assert group_specs[name][0] == 'fallback'
+    assert group_specs[name][-2:] == ['https://gemini.google.com/', '300']
+    re.compile(group_specs[name][1])
 assert '🎛️ AI 手动选择' not in ini
 low_pool = re.compile(group_specs['🐢 低倍率节点'][1])
 assert all(low_pool.search(name) for name in ('JP 0.01x', '美国 x0.1', '倍率：0.05', '港 ×.1'))
@@ -69,6 +76,7 @@ assert any(r.startswith('🤖 Copilot,clash-domain:') and r.endswith('/bing.yaml
 for group in groups:
     name, kind, *choices = group.split('`')
     if kind == 'select':
+        assert len(choices) == len(set(choices)), (name, 'duplicate choices')
         if name == '🚀 手动选择':
             assert choices[-1] == '.*' and choices.count('.*') == 1
         else:
@@ -76,6 +84,8 @@ for group in groups:
     for choice in choices:
         if choice.startswith('[]') and choice[2:] not in ['DIRECT', 'REJECT']:
             assert choice[2:] in names, (name, choice)
+for rule in rules:
+    assert rule.split(',', 1)[0] in names, ('ruleset target', rule)
 assert '非标端口' not in ini and 'Custom_Port_Direct' not in ini
 assert '🇳🇱 荷兰节点' not in names and '🇹🇷 土耳其节点' not in names
 assert '[]🇳🇱 荷兰节点' not in ini and '[]🇹🇷 土耳其节点' not in ini
@@ -177,7 +187,19 @@ telegram_provider = re.search(r'^  Telegram_IP:\n((?:    .+\n)+)', yaml, re.M).g
 assert '    behavior: ipcidr\n' in telegram_provider
 assert '    url: ' + telegram_source + '\n' in telegram_provider
 assert yaml_rules.index('RULE-SET,Telegram_IP,📨 Telegram,no-resolve') < yaml_rules.index('MATCH,🐟 漏网之鱼')
-assert len(re.findall(r'^  - name:', yaml, re.M)) == 63
+assert len(re.findall(r'^  - name:', yaml, re.M)) == 69
+yaml_groups = dict(re.findall(r'^  - name: (.+)\n((?:(?!^  - name: |^\S).|\n)+)', yaml.split('\nproxy-groups:\n', 1)[1].split('\nrule-providers:', 1)[0], re.M))
+assert len(yaml_groups) == 69
+for name, block in yaml_groups.items():
+    choices = re.findall(r'^      - (.+)$', block.split('\n    use:', 1)[0], re.M)
+    assert len(choices) == len(set(choices)), (name, 'duplicate YAML choices')
+    assert all(choice in yaml_groups or choice in ('DIRECT', 'REJECT', 'COMPATIBLE') for choice in choices), name
+    if name in ai_nodes:
+        for field in ('type: fallback', 'url: https://gemini.google.com/', 'expected-status: 200', 'interval: 300', 'max-failed-times: 3'):
+            assert '    ' + field + '\n' in block, (name, field)
+        re.compile(re.search(r'^    filter: (.+)$', block, re.M).group(1))
+    if name in ['🤖 ' + service for service in ('ChatGPT', 'Gemini', 'Claude', 'Copilot', 'Grok', '国外AI服务')] + ['🇬 谷歌服务', '📢 谷歌FCM']:
+        assert choices == ai_choices, (name, choices)
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('56 Full INI groups, 64 ordered rulesets, Telegram IP, Bing search, Gemini, client DNS and academic checks passed.')
+print('62 Full INI groups, 64 ordered rulesets, Telegram IP, Bing search, Gemini, client DNS and academic checks passed.')

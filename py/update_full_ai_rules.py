@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/'
 SOURCES = {
     'openai': ('rule/ChatGPT_Domain.yaml', 10, ['chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com']),
-    'google-gemini': ('rule/ai/google-gemini.yaml', 10, ['gemini.google.com', 'generativelanguage.googleapis.com', 'antigravity.google']),
+    'google-gemini': ('rule/ai/google-gemini.yaml', 10, ['gemini.google.com', 'generativelanguage.googleapis.com', 'antigravity.google',
+                                                        'daily-cloudcode-pa.googleapis.com', 'cloudcode-pa.googleapis.com', 'aicode.googleapis.com']),
     'anthropic': ('rule/ai/anthropic.yaml', 5, ['claude.ai', 'anthropic.com']),
     'bing': ('rule/ai/bing.yaml', 10, ['bing.com', 'copilot.microsoft.com']),
     'xai': ('rule/ai/xai.yaml', 3, ['grok.com', 'x.ai']),
