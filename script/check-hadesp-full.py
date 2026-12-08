@@ -144,10 +144,10 @@ for host in ['aws.amazon.com', 'msh.amazon.com', 'amazon.cn', 'amazon.com.evil.t
 ai_rules = [r for r in rules if r.startswith('🤖 ')]
 assert len(ai_rules) == 7
 assert all(',clash-domain:' in r and r.endswith(',28800') for r in ai_rules)
-assert all('https://hadesp-sub-convert.hades-szhp.workers.dev/rules/ai/' in r for r in ai_rules)
+assert all('https://blog.52052009.xyz/rules/ai/' in r for r in ai_rules)
 assert rules.index(ai_rules[-1]) < next(i for i, r in enumerate(rules) if 'Custom_Direct_Domain' in r)
 gemini_rules = [r for r in ai_rules if r.startswith('🤖 Gemini,')]
-assert gemini_rules == ['🤖 Gemini,clash-domain:https://hadesp-sub-convert.hades-szhp.workers.dev/rules/ai/Gemini_Full_Domain.yaml,28800']
+assert gemini_rules == ['🤖 Gemini,clash-domain:https://blog.52052009.xyz/rules/ai/Gemini_Full_Domain.yaml,28800']
 assert rules.index(gemini_rules[0]) < rules.index(next(r for r in ai_rules if r.startswith('🤖 国外AI服务,')))
 assert not any(re.search(r',\[\]GEOSITE,(openai|google-gemini|anthropic|bing|xai|category-ai-!?cn)$', r) for r in rules)
 import sys
