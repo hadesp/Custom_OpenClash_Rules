@@ -19,7 +19,8 @@ assert len(set(names)) == 62
 divider = chr(96)
 ai_regions = ['🇯🇵 日本节点', '🇸🇬 新加坡节点', '🇺🇸 美国节点', '🌐 其他地区']
 ai_nodes = ['🇯🇵 AI日本', '🇹🇼 AI台湾', '🇸🇬 AI新加坡', '🇺🇸 AI美国', '🇭🇰 AI香港']
-ai_choices = [*ai_nodes, '🌐 AI其他手动', '🎯 全球直连']
+yaml_ai_choices = [*ai_nodes, '🌐 AI其他手动', '🎯 全球直连']
+ai_choices = [*yaml_ai_choices[:-1], '💎 高质量节点', yaml_ai_choices[-1]]
 group_specs = {parts[0]: parts[1:] for group in groups if (parts := group.split(divider))}
 for service in ('ChatGPT', 'Gemini', 'Claude', 'Copilot', 'Grok', '国外AI服务'):
     assert group_specs['🤖 ' + service] == ['select', *['[]' + name for name in ai_choices]]
@@ -31,11 +32,13 @@ for name in ai_nodes:
     re.compile(group_specs[name][1])
 assert '🎛️ AI 手动选择' not in ini
 low_pool = re.compile(group_specs['🐢 低倍率节点'][1])
-assert all(low_pool.search(name) for name in ('JP 0.01x', '美国 x0.1', '倍率：0.05', '港 ×.1'))
+assert all(low_pool.search(name) for name in ('JP 0.01x', '美国 x0.1', '倍率：0.05', '港 ×.1', '下载', '大流量', '省流', '特惠', '福利'))
 assert all(not low_pool.search(name) for name in ('美国 x1.01', 'JP v0.1', '美国 IPv6'))
-premium_pool = re.compile(group_specs['💎 高质量节点'][1])
-assert all(premium_pool.search(label) for label in ('家宽', 'IEPL02', 'IPLC', 'IPEL', 'ipee'))
-assert not premium_pool.search('SHIPELITE')
+premium_type, premium_filter = group_specs['💎 高质量节点']
+assert premium_type == 'select'
+premium_pool = re.compile(premium_filter)
+assert all(premium_pool.search(label) for label in ('家宽', '商宽', 'residential', 'ISP', 'IEPL02', 'IPLC', 'IPEL', 'ipee', '专线'))
+assert not any(premium_pool.search(label) for label in ('SHIPELITE', '高速03|BGP|CMCU', '精品', '原生'))
 region_filters = {
     parts[0]: re.compile(parts[2])
     for group in groups
@@ -199,7 +202,7 @@ for name, block in yaml_groups.items():
             assert '    ' + field + '\n' in block, (name, field)
         re.compile(re.search(r'^    filter: (.+)$', block, re.M).group(1))
     if name in ['🤖 ' + service for service in ('ChatGPT', 'Gemini', 'Claude', 'Copilot', 'Grok', '国外AI服务')] + ['🇬 谷歌服务', '📢 谷歌FCM']:
-        assert choices == ai_choices, (name, choices)
+        assert choices == yaml_ai_choices, (name, choices)
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
 print('62 Full INI groups, 64 ordered rulesets, Telegram IP, Bing search, Gemini, client DNS and academic checks passed.')
