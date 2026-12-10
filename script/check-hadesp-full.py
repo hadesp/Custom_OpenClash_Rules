@@ -12,7 +12,14 @@ assert not re.search(r'^dns\s*:', base, re.M), 'The cloud template must leave DN
 rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
 assert len(rules) == 64, len(rules)
-assert not any('.mrs' in r for r in rules), 'The deployed backend omits the required MRS provider format'
+mrs_base = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/'
+mrs_rules = [rule for rule in rules if '.mrs' in rule]
+assert len(mrs_rules) == 35
+assert all(re.fullmatch(r'[^,]+,clash-domain:' + re.escape(mrs_base) + r'[a-z0-9@!-]+\.mrs,86400', rule)
+           for rule in mrs_rules)
+assert not any(',[]GEOSITE,' in rule for rule in rules)
+geoip_rules = [rule.split(',[]GEOIP,', 1)[1] for rule in rules if ',[]GEOIP,' in rule]
+assert sorted(geoip_rules) == ['cn,no-resolve', 'google,no-resolve', 'netflix,no-resolve', 'private,no-resolve']
 assert len(groups) == 62, len(groups)
 names = [g.split('`')[0] for g in groups]
 assert len(set(names)) == 62
@@ -70,7 +77,7 @@ for region, labels in region_cases.items():
 assert '🔒 DoH 代理' not in ini
 assert 'Private_Direct.yaml' not in ini
 assert rules[:2] == [
-    '🎯 全球直连,[]GEOSITE,private',
+    f'🎯 全球直连,clash-domain:{mrs_base}private.mrs,86400',
     '🎯 全球直连,[]GEOIP,private,no-resolve',
 ]
 bing_search_hosts = ('cn.bing.com', 'www.bing.com')
@@ -106,7 +113,7 @@ assert not any(',[]OR,' in r for r in rules)
 
 telegram_source = 'https://raw.githubusercontent.com/hadesp/Custom_OpenClash_Rules/main/rule/Telegram_IP.yaml'
 telegram_rule = '📨 Telegram,clash-ipcidr:' + telegram_source + ',28800'
-assert rules.count('📨 Telegram,[]GEOSITE,telegram') == 1
+assert rules.count(f'📨 Telegram,clash-domain:{mrs_base}telegram.mrs,86400') == 1
 assert rules.count(telegram_rule) == 1
 assert not any(',[]GEOIP,telegram' in rule for rule in rules)
 assert rules.index(telegram_rule) < rules.index('🎯 全球直连,[]GEOIP,cn,no-resolve')
