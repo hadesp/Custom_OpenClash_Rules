@@ -194,17 +194,28 @@ for required in ['nature.com', 'acs.org', 'rsc.org', 'wiley.com', 'science.org',
 yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-8')
 yaml_rules = re.findall(r'^  - (.+)$', yaml.split('\nrules:\n', 1)[1], re.M)
 assert len(yaml_rules) == 70
-assert not any('GEOSITE,' in rule for rule in yaml_rules)
+assert not re.search(r'\bgeosite\s*[:,]', yaml, re.I)
+dns = yaml.split('\ndns:\n', 1)[1].split('\nproxy-providers:\n', 1)[0]
+assert '  fake-ip-filter-mode: blacklist\n' in dns
+assert [entry.strip("'") for entry in re.findall(r'^    - (.+)$', dns, re.M)] == [
+    'rule-set:private', 'rule-set:apple-cn', 'rule-set:apple-pki', 'rule-set:category-games@cn',
+    '+.captive.apple.com', '+.push.apple.com', '*.lan', '*.local', '+.pool.ntp.org',
+    '+.msftconnecttest.com', '+.msftncsi.com', '+.stun.*.*', '+.edu.cn',
+]
 yaml_provider_text = yaml.split('\nrule-providers:\n', 1)[1].split('\nrules:\n', 1)[0] + '\n'
 yaml_providers = dict(re.findall(r'^  ([^:\n]+):\n((?:    .+\n)+)', yaml_provider_text, re.M))
 yaml_mrs = {name: definition for name, definition in yaml_providers.items() if '    format: mrs\n' in definition}
-assert len(yaml_mrs) == 41
-assert len(yaml_providers) == 57
+assert len(yaml_mrs) == 43
+assert len(yaml_providers) == 59
+dns_only = {'apple-cn', 'apple-pki'}
+assert dns_only <= yaml_mrs.keys()
+assert not {'google-cn', 'connectivity-check'} & yaml_mrs.keys()
 for name, definition in yaml_mrs.items():
     assert '    behavior: domain\n' in definition
     assert f'    url: {mrs_base}{name}.mrs\n' in definition
     assert f'    path: ./rule_provider/{name}.mrs\n' in definition
-    assert sum(rule.startswith(f'RULE-SET,{name},') for rule in yaml_rules) == 1
+    assert '    interval: 86400\n' in definition
+    assert sum(rule.startswith(f'RULE-SET,{name},') for rule in yaml_rules) == (0 if name in dns_only else 1)
 assert not {'Emby_Full', 'Shopping_Overseas'} & yaml_providers.keys()
 assert yaml_rules[:2] == ['RULE-SET,private,🎯 全球直连', 'GEOIP,private,🎯 全球直连,no-resolve']
 assert [rule.split(',')[1] for rule in yaml_rules if rule.startswith('GEOIP,')] == [

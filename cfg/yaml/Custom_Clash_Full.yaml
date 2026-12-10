@@ -1,6 +1,22 @@
 # Modified hadesp Full companion YAML; CC BY-SA 4.0.
 # PUBLIC EXAMPLE ONLY: provider1 is a placeholder. Do not replace the router config or export existing subscriptions.
 # Use the INI through the private converter for strict materialized multiplier membership.
+dns:
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - rule-set:private
+    - rule-set:apple-cn
+    - rule-set:apple-pki
+    - rule-set:category-games@cn
+    - '+.captive.apple.com'
+    - '+.push.apple.com'
+    - '*.lan'
+    - '*.local'
+    - '+.pool.ntp.org'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
+    - '+.stun.*.*'
+    - '+.edu.cn'
 proxy-providers:
   provider1:
     type: http
@@ -1636,6 +1652,20 @@ rule-providers:
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
     path: ./rule_provider/cn.mrs
+    interval: 86400
+  apple-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs
+    path: ./rule_provider/apple-cn.mrs
+    interval: 86400
+  apple-pki:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-pki.mrs
+    path: ./rule_provider/apple-pki.mrs
     interval: 86400
 rules:
   - RULE-SET,private,🎯 全球直连
