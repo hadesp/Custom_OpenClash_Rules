@@ -11,10 +11,10 @@ base = root.joinpath('cfg/base/OpenClash_Client_DNS.yaml').read_text(encoding='u
 assert not re.search(r'^dns\s*:', base, re.M), 'The cloud template must leave DNS configuration to OpenClash'
 rules = re.findall(r'^ruleset=(.+)$', ini, re.M)
 groups = re.findall(r'^custom_proxy_group=(.+)$', ini, re.M)
-assert len(rules) == 64, len(rules)
+assert len(rules) == 70, len(rules)
 mrs_base = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/'
 mrs_rules = [rule for rule in rules if '.mrs' in rule]
-assert len(mrs_rules) == 35
+assert len(mrs_rules) == 41
 assert all(re.fullmatch(r'[^,]+,clash-domain:' + re.escape(mrs_base) + r'[a-z0-9@!-]+\.mrs,86400', rule)
            for rule in mrs_rules)
 assert not any(',[]GEOSITE,' in rule for rule in rules)
@@ -101,14 +101,27 @@ assert '🇳🇱 荷兰节点' not in names and '🇹🇷 土耳其节点' not i
 assert '[]🇳🇱 荷兰节点' not in ini and '[]🇹🇷 土耳其节点' not in ini
 for name in ['🛑 广告过滤', '🍃 应用净化']:
     assert next(g for g in groups if g.startswith(name + '`')).split('`')[1:] == ['select', '[]REJECT', '[]DIRECT']
-for filename, expected in {
-    'Download_Tracker_Direct.yaml': ['GEOSITE,category-game-platforms-download', 'GEOSITE,category-public-tracker'],
-    'Developer_Container.yaml': ['GEOSITE,docker', 'GEOSITE,category-container'],
-    'Social_Media_IP.yaml': ['GEOIP,twitter,no-resolve', 'GEOIP,facebook,no-resolve'],
-}.items():
-    content = root.joinpath('rule', filename).read_text(encoding='utf-8')
-    assert re.findall(r'^  - (.+)$', content, re.M) == expected
-    assert any(filename in r for r in rules)
+for filename, policy, preceding, following in [
+    ('Download_Tracker_Direct.yaml', '🎯 全球直连', '/Steam_CDN_Classical.yaml,28800', '/zoom.mrs,86400'),
+    ('Developer_Container.yaml', '💻 开发者服务', '/onedrive.mrs,86400', '/github.mrs,86400'),
+    ('Emby_Full.yaml', '🎥 Emby', '/primevideo.mrs,86400', '/spotify.mrs,86400'),
+    ('Shopping_Overseas.yaml', '🛒 国外电商', '/paypal.mrs,86400', '/category-cryptocurrency.mrs,86400'),
+]:
+    legacy = root.joinpath('rule', filename).read_text(encoding='utf-8')
+    migrated = []
+    for entry in re.findall(r'^  - (.+)$', legacy, re.M):
+        if entry.startswith('GEOSITE,'):
+            migrated.append(f'{policy},clash-domain:{mrs_base}{entry.split(",", 1)[1]}.mrs,86400')
+        else:
+            migrated.append(f'{policy},[]{entry}')
+    assert migrated and not any(filename in rule for rule in rules)
+    start = rules.index(migrated[0])
+    assert rules[start:start + len(migrated)] == migrated, filename
+    assert rules[start - 1].endswith(preceding) and rules[start + len(migrated)].endswith(following), filename
+    assert all(rules.count(rule) == 1 for rule in migrated), filename
+social = root.joinpath('rule/Social_Media_IP.yaml').read_text(encoding='utf-8')
+assert re.findall(r'^  - (.+)$', social, re.M) == ['GEOIP,twitter,no-resolve', 'GEOIP,facebook,no-resolve']
+assert any('Social_Media_IP.yaml' in rule for rule in rules)
 assert not any(',[]OR,' in r for r in rules)
 
 telegram_source = 'https://raw.githubusercontent.com/hadesp/Custom_OpenClash_Rules/main/rule/Telegram_IP.yaml'
@@ -138,15 +151,7 @@ for address in ('223.5.5.5', '10.10.10.136', '2400:3200::1'):
 generic_proxy = next(i for i, r in enumerate(rules) if 'Custom_Proxy_Domain.yaml' in r)
 for service in ['💾 OneDrive', '📢 谷歌FCM']:
     assert next(i for i, r in enumerate(rules) if r.startswith(service + ',')) < generic_proxy
-for filename, required in {
-    'Emby_Full.yaml': ['GEOSITE,category-emby', 'DOMAIN-SUFFIX,emby.media'],
-    'Shopping_Overseas.yaml': ['GEOSITE,category-ecommerce', 'DOMAIN-SUFFIX,media-amazon.com'],
-}.items():
-    content = root.joinpath('rule', filename).read_text(encoding='utf-8')
-    assert all(entry in content for entry in required)
-    assert any(filename in r for r in rules)
-shopping = root.joinpath('rule/Shopping_Overseas.yaml').read_text(encoding='utf-8')
-shopping_pattern = re.search(r'^  - DOMAIN-REGEX,(.+)$', shopping, re.M).group(1)
+shopping_pattern = re.search(r'^ruleset=🛒 国外电商,\[\]DOMAIN-REGEX,(.+)$', ini, re.M).group(1)
 for host in ['amazon.com', 'www.amazon.com', 'www.amazon.co.jp', 'amazon.com.be', 'amazon.ie', 'amazon.co.za']:
     assert re.fullmatch(shopping_pattern, host), host
 for host in ['aws.amazon.com', 'msh.amazon.com', 'amazon.cn', 'amazon.com.evil.test', 'notamazon.com']:
@@ -212,4 +217,4 @@ for name, block in yaml_groups.items():
         assert choices == yaml_ai_choices, (name, choices)
 assert '非标端口' not in yaml and 'Custom_Port_Direct' not in yaml
 assert 'example.invalid/placeholder' in yaml
-print('62 Full INI groups, 64 ordered rulesets, Telegram IP, Bing search, Gemini, client DNS and academic checks passed.')
+print('62 Full INI groups, 70 ordered rulesets, 41 MRS rules, Telegram IP, Bing search, Gemini, client DNS and academic checks passed.')
