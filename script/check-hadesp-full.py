@@ -193,9 +193,37 @@ for required in ['nature.com', 'acs.org', 'rsc.org', 'wiley.com', 'science.org',
     assert required in payload, required
 yaml = root.joinpath('cfg/yaml/Custom_Clash_Full.yaml').read_text(encoding='utf-8')
 yaml_rules = re.findall(r'^  - (.+)$', yaml.split('\nrules:\n', 1)[1], re.M)
+assert len(yaml_rules) == 70
+assert not any('GEOSITE,' in rule for rule in yaml_rules)
+yaml_provider_text = yaml.split('\nrule-providers:\n', 1)[1].split('\nrules:\n', 1)[0] + '\n'
+yaml_providers = dict(re.findall(r'^  ([^:\n]+):\n((?:    .+\n)+)', yaml_provider_text, re.M))
+yaml_mrs = {name: definition for name, definition in yaml_providers.items() if '    format: mrs\n' in definition}
+assert len(yaml_mrs) == 41
+assert len(yaml_providers) == 57
+for name, definition in yaml_mrs.items():
+    assert '    behavior: domain\n' in definition
+    assert f'    url: {mrs_base}{name}.mrs\n' in definition
+    assert f'    path: ./rule_provider/{name}.mrs\n' in definition
+    assert sum(rule.startswith(f'RULE-SET,{name},') for rule in yaml_rules) == 1
+assert not {'Emby_Full', 'Shopping_Overseas'} & yaml_providers.keys()
+assert yaml_rules[:2] == ['RULE-SET,private,🎯 全球直连', 'GEOIP,private,🎯 全球直连,no-resolve']
+assert [rule.split(',')[1] for rule in yaml_rules if rule.startswith('GEOIP,')] == [
+    'private', 'twitter', 'facebook', 'google', 'netflix', 'cn',
+]
 assert yaml_rules[2:4] == [f'DOMAIN,{host},Ⓜ️ 微软服务' for host in bing_search_hosts]
 assert 'RULE-SET,bing,🤖 Copilot' in yaml_rules[4:]
-assert 'GEOSITE,telegram,📨 Telegram' in yaml_rules
+assert 'RULE-SET,telegram,📨 Telegram' in yaml_rules
+emby_start = yaml_rules.index('RULE-SET,category-emby,🎥 Emby')
+assert yaml_rules[emby_start - 1:emby_start + 3] == [
+    'RULE-SET,primevideo,🎥 PrimeVideo', 'RULE-SET,category-emby,🎥 Emby',
+    'DOMAIN-SUFFIX,emby.media,🎥 Emby', 'RULE-SET,spotify,🎻 Spotify',
+]
+shopping_start = yaml_rules.index('RULE-SET,category-ecommerce,🛒 国外电商')
+assert yaml_rules[shopping_start - 1:shopping_start + 5] == [
+    'RULE-SET,paypal,💳 PayPal', 'RULE-SET,category-ecommerce,🛒 国外电商',
+    f'DOMAIN-REGEX,{shopping_pattern},🛒 国外电商', 'DOMAIN-SUFFIX,media-amazon.com,🛒 国外电商',
+    'DOMAIN-SUFFIX,ssl-images-amazon.com,🛒 国外电商', 'RULE-SET,category-cryptocurrency,🪙 加密货币',
+]
 assert 'RULE-SET,Telegram_IP,📨 Telegram,no-resolve' in yaml_rules
 assert not any(rule.startswith('GEOIP,telegram,') for rule in yaml_rules)
 telegram_provider = re.search(r'^  Telegram_IP:\n((?:    .+\n)+)', yaml, re.M).group(1)

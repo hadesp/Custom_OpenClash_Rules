@@ -1350,22 +1350,295 @@ rule-providers:
     url: https://blog.52052009.xyz/rules/ai/category-ai-!cn.yaml
     path: ./rule_provider/category-ai-!cn.yaml
     interval: 28800
-  Emby_Full:
+  private:
     type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/hadesp/Custom_OpenClash_Rules/main/rule/Emby_Full.yaml
-    path: ./rule_provider/Emby_Full.yaml
-    interval: 28800
-  Shopping_Overseas:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    path: ./rule_provider/private.mrs
+    interval: 86400
+  category-games@cn:
     type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/hadesp/Custom_OpenClash_Rules/main/rule/Shopping_Overseas.yaml
-    path: ./rule_provider/Shopping_Overseas.yaml
-    interval: 28800
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.mrs
+    path: ./rule_provider/category-games@cn.mrs
+    interval: 86400
+  category-game-platforms-download:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.mrs
+    path: ./rule_provider/category-game-platforms-download.mrs
+    interval: 86400
+  category-public-tracker:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-public-tracker.mrs
+    path: ./rule_provider/category-public-tracker.mrs
+    interval: 86400
+  zoom:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/zoom.mrs
+    path: ./rule_provider/zoom.mrs
+    interval: 86400
+  talkatone:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/talkatone.mrs
+    path: ./rule_provider/talkatone.mrs
+    interval: 86400
+  telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    path: ./rule_provider/telegram.mrs
+    interval: 86400
+  discord:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs
+    path: ./rule_provider/discord.mrs
+    interval: 86400
+  category-communication:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-communication.mrs
+    path: ./rule_provider/category-communication.mrs
+    interval: 86400
+  category-social-media-!cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-social-media-!cn.mrs
+    path: ./rule_provider/category-social-media-!cn.mrs
+    interval: 86400
+  onedrive:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs
+    path: ./rule_provider/onedrive.mrs
+    interval: 86400
+  docker:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.mrs
+    path: ./rule_provider/docker.mrs
+    interval: 86400
+  category-container:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-container.mrs
+    path: ./rule_provider/category-container.mrs
+    interval: 86400
+  github:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    path: ./rule_provider/github.mrs
+    interval: 86400
+  category-dev:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev.mrs
+    path: ./rule_provider/category-dev.mrs
+    interval: 86400
+  category-speedtest:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-speedtest.mrs
+    path: ./rule_provider/category-speedtest.mrs
+    interval: 86400
+  steam:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
+    path: ./rule_provider/steam.mrs
+    interval: 86400
+  youtube:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    path: ./rule_provider/youtube.mrs
+    interval: 86400
+  apple-tvplus:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-tvplus.mrs
+    path: ./rule_provider/apple-tvplus.mrs
+    interval: 86400
+  apple:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    path: ./rule_provider/apple.mrs
+    interval: 86400
+  microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    path: ./rule_provider/microsoft.mrs
+    interval: 86400
+  googlefcm:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/googlefcm.mrs
+    path: ./rule_provider/googlefcm.mrs
+    interval: 86400
+  google:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    path: ./rule_provider/google.mrs
+    interval: 86400
+  tiktok:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
+    path: ./rule_provider/tiktok.mrs
+    interval: 86400
+  netflix:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
+    path: ./rule_provider/netflix.mrs
+    interval: 86400
+  disney:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs
+    path: ./rule_provider/disney.mrs
+    interval: 86400
+  hbo:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs
+    path: ./rule_provider/hbo.mrs
+    interval: 86400
+  primevideo:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs
+    path: ./rule_provider/primevideo.mrs
+    interval: 86400
+  category-emby:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-emby.mrs
+    path: ./rule_provider/category-emby.mrs
+    interval: 86400
+  spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    path: ./rule_provider/spotify.mrs
+    interval: 86400
+  bahamut:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs
+    path: ./rule_provider/bahamut.mrs
+    interval: 86400
+  category-games:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games.mrs
+    path: ./rule_provider/category-games.mrs
+    interval: 86400
+  category-media:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media.mrs
+    path: ./rule_provider/category-media.mrs
+    interval: 86400
+  category-entertainment:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-entertainment.mrs
+    path: ./rule_provider/category-entertainment.mrs
+    interval: 86400
+  category-pt:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-pt.mrs
+    path: ./rule_provider/category-pt.mrs
+    interval: 86400
+  paypal:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs
+    path: ./rule_provider/paypal.mrs
+    interval: 86400
+  category-ecommerce:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ecommerce.mrs
+    path: ./rule_provider/category-ecommerce.mrs
+    interval: 86400
+  category-cryptocurrency:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.mrs
+    path: ./rule_provider/category-cryptocurrency.mrs
+    interval: 86400
+  gfw:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs
+    path: ./rule_provider/gfw.mrs
+    interval: 86400
+  geolocation-!cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs
+    path: ./rule_provider/geolocation-!cn.mrs
+    interval: 86400
+  cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./rule_provider/cn.mrs
+    interval: 86400
 rules:
-  - GEOSITE,private,🎯 全球直连
+  - RULE-SET,private,🎯 全球直连
   - GEOIP,private,🎯 全球直连,no-resolve
   - DOMAIN,cn.bing.com,Ⓜ️ 微软服务
   - DOMAIN,www.bing.com,Ⓜ️ 微软服务
@@ -1382,52 +1655,56 @@ rules:
   - RULE-SET,r2,🎯 全球直连
   - RULE-SET,r3,🎯 全球直连
   - RULE-SET,r5,🚀 手动选择
-  - GEOSITE,category-games@cn,🎯 全球直连
+  - RULE-SET,category-games@cn,🎯 全球直连
   - RULE-SET,r6,🎯 全球直连
-  - GEOSITE,category-game-platforms-download,🎯 全球直连
-  - GEOSITE,category-public-tracker,🎯 全球直连
-  - GEOSITE,zoom,📹 Zoom
-  - GEOSITE,talkatone,📞 Talkatone
-  - GEOSITE,telegram,📨 Telegram
-  - GEOSITE,discord,🎧 Discord
-  - GEOSITE,category-communication,💬 即时通讯
-  - GEOSITE,category-social-media-!cn,🌐 社交媒体
-  - GEOSITE,onedrive,💾 OneDrive
-  - GEOSITE,docker,📦 容器服务
-  - GEOSITE,category-container,📦 容器服务
-  - GEOSITE,github,🚀 GitHub
-  - GEOSITE,category-dev,💻 开发者服务
-  - GEOSITE,category-speedtest,🚀 测速工具
-  - GEOSITE,steam,🎮 Steam
-  - GEOSITE,youtube,📹 YouTube
-  - GEOSITE,apple-tvplus,🎥 AppleTV+
-  - GEOSITE,apple,🍎 苹果服务
-  - GEOSITE,microsoft,Ⓜ️ 微软服务
-  - GEOSITE,googlefcm,📢 谷歌FCM
-  - GEOSITE,google,🇬 谷歌服务
-  - GEOSITE,tiktok,🎶 TikTok
-  - GEOSITE,netflix,🎥 Netflix
-  - GEOSITE,disney,🎥 DisneyPlus
-  - GEOSITE,hbo,🎥 HBO
-  - GEOSITE,primevideo,🎥 PrimeVideo
-  - RULE-SET,Emby_Full,🎥 Emby
-  - GEOSITE,spotify,🎻 Spotify
-  - GEOSITE,bahamut,📺 Bahamut
-  - GEOSITE,category-games,🎮 游戏平台
-  - GEOSITE,category-media,📰 新闻资讯
-  - GEOSITE,category-entertainment,🌎 国外媒体
-  - GEOSITE,category-pt,⏬ PT站点
-  - GEOSITE,paypal,💳 PayPal
-  - RULE-SET,Shopping_Overseas,🛒 国外电商
-  - GEOSITE,category-cryptocurrency,🪙 加密货币
+  - RULE-SET,category-game-platforms-download,🎯 全球直连
+  - RULE-SET,category-public-tracker,🎯 全球直连
+  - RULE-SET,zoom,📹 Zoom
+  - RULE-SET,talkatone,📞 Talkatone
+  - RULE-SET,telegram,📨 Telegram
+  - RULE-SET,discord,🎧 Discord
+  - RULE-SET,category-communication,💬 即时通讯
+  - RULE-SET,category-social-media-!cn,🌐 社交媒体
+  - RULE-SET,onedrive,💾 OneDrive
+  - RULE-SET,docker,📦 容器服务
+  - RULE-SET,category-container,📦 容器服务
+  - RULE-SET,github,🚀 GitHub
+  - RULE-SET,category-dev,💻 开发者服务
+  - RULE-SET,category-speedtest,🚀 测速工具
+  - RULE-SET,steam,🎮 Steam
+  - RULE-SET,youtube,📹 YouTube
+  - RULE-SET,apple-tvplus,🎥 AppleTV+
+  - RULE-SET,apple,🍎 苹果服务
+  - RULE-SET,microsoft,Ⓜ️ 微软服务
+  - RULE-SET,googlefcm,📢 谷歌FCM
+  - RULE-SET,google,🇬 谷歌服务
+  - RULE-SET,tiktok,🎶 TikTok
+  - RULE-SET,netflix,🎥 Netflix
+  - RULE-SET,disney,🎥 DisneyPlus
+  - RULE-SET,hbo,🎥 HBO
+  - RULE-SET,primevideo,🎥 PrimeVideo
+  - RULE-SET,category-emby,🎥 Emby
+  - DOMAIN-SUFFIX,emby.media,🎥 Emby
+  - RULE-SET,spotify,🎻 Spotify
+  - RULE-SET,bahamut,📺 Bahamut
+  - RULE-SET,category-games,🎮 游戏平台
+  - RULE-SET,category-media,📰 新闻资讯
+  - RULE-SET,category-entertainment,🌎 国外媒体
+  - RULE-SET,category-pt,⏬ PT站点
+  - RULE-SET,paypal,💳 PayPal
+  - RULE-SET,category-ecommerce,🛒 国外电商
+  - DOMAIN-REGEX,^(www\.)?amazon\.(com|co\.jp|co\.uk|de|fr|it|es|ca|com\.au|com\.mx|com\.br|in|nl|se|pl|com\.be|sg|com\.tr|ae|sa|eg|co\.za|ie)$,🛒 国外电商
+  - DOMAIN-SUFFIX,media-amazon.com,🛒 国外电商
+  - DOMAIN-SUFFIX,ssl-images-amazon.com,🛒 国外电商
+  - RULE-SET,category-cryptocurrency,🪙 加密货币
   - RULE-SET,r4,🚀 手动选择
-  - GEOSITE,gfw,🚀 手动选择
+  - RULE-SET,gfw,🚀 手动选择
   - RULE-SET,Telegram_IP,📨 Telegram,no-resolve
   - GEOIP,twitter,🌐 社交媒体,no-resolve
   - GEOIP,facebook,🌐 社交媒体,no-resolve
   - GEOIP,google,🇬 谷歌服务,no-resolve
   - GEOIP,netflix,🎥 Netflix,no-resolve
-  - GEOSITE,geolocation-!cn,🌍 国外域名
-  - GEOSITE,cn,🎯 全球直连
+  - RULE-SET,geolocation-!cn,🌍 国外域名
+  - RULE-SET,cn,🎯 全球直连
   - GEOIP,cn,🎯 全球直连,no-resolve
   - MATCH,🐟 漏网之鱼
